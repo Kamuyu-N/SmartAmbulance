@@ -5,173 +5,211 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212"
+    android:background="?attr/colorSurface"
     tools:context=".RegisterActivity">
 
-    <!-- Scrollable Form Area so the keyboard doesn't hide inputs -->
-    <ScrollView
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:padding="24dp"
-        app:layout_constraintBottom_toTopOf="@+id/button_submit_registration"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+    <!-- Top App Bar / Title Area -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/header_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="0dp"
+        app:cardElevation="4dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@null">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="24dp">
 
-            <!-- Title -->
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                android:text="New Patient"
-                android:textColor="#FFFFFF"
+                android:text="New Patient Registration"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
-            <!-- Large Image Capture Target -->
-            <ImageView
-                android:id="@+id/image_patient_photo"
-                android:layout_width="match_parent"
-                android:layout_height="140dp"
-                android:layout_marginBottom="24dp"
-                android:background="#333333"
-                android:contentDescription="Tap to take patient or ID photo"
-                android:scaleType="centerInside"
-                android:src="@android:drawable/ic_menu_camera"
-                app:tint="#888888" />
-
-            <!-- Patient Name Input -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Patient Name (if known)"
-                android:textColor="#AAAAAA"
+                android:text="Fill in the details or use voice input for speed."
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="14sp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
-            <EditText
-                android:id="@+id/input_name"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginBottom="16dp"
-                android:backgroundTint="#444444"
-                android:hint="e.g. John Doe"
-                android:inputType="textPersonName"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#666666"
-                android:textSize="18sp" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/button_submit_registration"
+        app:layout_constraintTop_toBottomOf="@id/header_card">
 
-            <!-- Condition / What is wrong -->
-            <TextView
-                android:layout_width="wrap_content"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="24dp">
+
+            <!-- Left Column (or full width on mobile) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_photo"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Chief Complaint / Condition"
-                android:textColor="#AAAAAA"
-                android:textSize="14sp" />
+                app:cardCornerRadius="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="600dp">
 
-            <EditText
-                android:id="@+id/input_condition"
-                android:layout_width="match_parent"
-                android:layout_height="80dp"
-                android:layout_marginBottom="24dp"
-                android:backgroundTint="#444444"
-                android:gravity="top|start"
-                android:hint="e.g. Blunt trauma to chest, conscious"
-                android:inputType="textMultiLine|textCapSentences"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#666666"
-                android:textSize="18sp" />
+                <ImageView
+                    android:id="@+id/image_patient_photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:background="?attr/colorSurfaceVariant"
+                    android:clickable="true"
+                    android:contentDescription="Tap to take patient or ID photo"
+                    android:focusable="true"
+                    android:scaleType="centerInside"
+                    android:src="@android:drawable/ic_menu_camera"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Status Level (One-Tap Triage Buttons) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:text="Triage / Status Level"
-                android:textColor="#AAAAAA"
-                android:textSize="14sp" />
-
+            <!-- Inputs Container -->
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/input_container"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                android:orientation="horizontal"
-                android:weightSum="3">
+                android:layout_marginTop="24dp"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/card_photo"
+                app:layout_constraintWidth_max="600dp">
 
-                <Button
-                    android:id="@+id/btn_status_critical"
-                    android:layout_width="0dp"
-                    android:layout_height="70dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="#F44336"
-                    android:text="CRITICAL"
-                    android:textColor="#FFFFFF"
-                    android:textStyle="bold" />
+                <!-- Name Input -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:hint="Patient Name (if known)"
+                    app:endIconContentDescription="Voice input"
+                    app:endIconDrawable="@android:drawable/ic_btn_speak_now"
+                    app:endIconMode="custom">
 
-                <Button
-                    android:id="@+id/btn_status_urgent"
-                    android:layout_width="0dp"
-                    android:layout_height="70dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="#FFC107"
-                    android:text="URGENT"
-                    android:textColor="#000000"
-                    android:textStyle="bold" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPersonName"
+                        android:minHeight="64dp"
+                        android:textSize="18sp" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <Button
-                    android:id="@+id/btn_status_stable"
-                    android:layout_width="0dp"
-                    android:layout_height="70dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="#4CAF50"
-                    android:text="STABLE"
-                    android:textColor="#FFFFFF"
-                    android:textStyle="bold" />
+                <!-- Condition Input -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:hint="Chief Complaint / Condition"
+                    app:endIconContentDescription="Voice input"
+                    app:endIconDrawable="@android:drawable/ic_btn_speak_now"
+                    app:endIconMode="custom">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_condition"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minHeight="100dp"
+                        android:textSize="18sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Triage Level -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="Triage / Status Level"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_status_critical"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="80dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#B71C1C"
+                        android:text="CRITICAL"
+                        android:textColor="#FFFFFF" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_status_urgent"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="80dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#FBC02D"
+                        android:text="URGENT"
+                        android:textColor="#000000" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_status_stable"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="80dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#2E7D32"
+                        android:text="STABLE"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+
+                <!-- Hospital Needs -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:hint="Needs at Hospital"
+                    app:endIconContentDescription="Voice input"
+                    app:endIconDrawable="@android:drawable/ic_btn_speak_now"
+                    app:endIconMode="custom">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/input_hospital_needs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minHeight="100dp"
+                        android:textSize="18sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
             </LinearLayout>
 
-            <!-- Hospital Needs -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Needs at Hospital"
-                android:textColor="#AAAAAA"
-                android:textSize="14sp" />
-
-            <EditText
-                android:id="@+id/input_hospital_needs"
-                android:layout_width="match_parent"
-                android:layout_height="80dp"
-                android:layout_marginBottom="24dp"
-                android:backgroundTint="#444444"
-                android:gravity="top|start"
-                android:hint="e.g. Trauma Team, Blood type O-"
-                android:inputType="textMultiLine|textCapSentences"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#666666"
-                android:textSize="18sp" />
-
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
-    <!-- Persistent Action Button (Always at the bottom) -->
-    <Button
+    <!-- Large Submit Button at Bottom -->
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/button_submit_registration"
-        android:layout_width="0dp"
-        android:layout_height="88dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:backgroundTint="#2196F3"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_margin="16dp"
         android:text="SEND REGISTRATION"
-        android:textColor="#FFFFFF"
         android:textSize="22sp"
         android:textStyle="bold"
+        app:cornerRadius="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
