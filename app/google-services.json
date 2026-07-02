@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "26975878852",
+    "project_id": "smart-ambulance-7577a",
+    "storage_bucket": "smart-ambulance-7577a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:26975878852:android:5eddbe44f23a61b27cd391",
+        "android_client_info": {
+          "package_name": "com.example.smartambulance"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSFEKRh_hskO7CqJm2nBsFNoSKjQNn6MI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
