@@ -1,117 +1,286 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    android:background="#F0F4F8"
+    android:padding="20dp">
 
+    <!-- LEFT COLUMN: Quick Actions & Status -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Title Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Smart Ambulance"
-            android:textSize="28sp"
-            android:textStyle="bold"/>
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="#0D47A1">
+            
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+                
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🚑 SMART AMBULANCE"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:textSize="20sp" />
+                
+                <TextView
+                    android:id="@+id/welcomeText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Crew Station: Unit 4A"
+                    android:textColor="#E3F2FD"
+                    android:textSize="14sp"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Status Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Welcome, Marcus"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="2dp"
+            app:cardBackgroundColor="#FFFFFF">
+            
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="16dp">
+                
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ambulance Status:"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="#333333" />
+                
+                <TextView
+                    android:id="@+id/statusText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🟢 Available"
+                    android:textSize="16sp"
+                    android:layout_marginStart="12dp"
+                    android:textStyle="bold"
+                    android:textColor="#2E7D32" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Big Touch Buttons (HCI: Fitts's law, very large hit targets) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/voiceEmergencyBtn"
+            android:layout_width="match_parent"
+            android:layout_height="90dp"
+            android:text="🎙️ INSTANT VOICE DISPATCH"
             android:textSize="18sp"
-            android:layout_marginBottom="25dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ambulance Status"
             android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_marginTop="20dp"/>
+            android:backgroundTint="#D32F2F"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="12dp"
+            app:cornerRadius="12dp"
+            app:icon="@android:drawable/ic_btn_speak_now"
+            app:iconTint="#FFFFFF"
+            app:iconSize="28dp" />
 
-        <TextView
-            android:id="@+id/statusText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🟢 Available"
-            android:textSize="18sp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="New Emergency"
-            android:textStyle="bold"
-            android:textSize="20sp"/>
-
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/registerPatientBtn"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:text="Register Patient"
-            android:layout_marginTop="10dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Active Transport"
+            android:layout_height="75dp"
+            android:text="📝 Manual Registration Form"
+            android:textSize="16sp"
             android:textStyle="bold"
-            android:textSize="20sp"
-            android:layout_marginTop="30dp"/>
+            android:backgroundTint="#0D47A1"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="12dp"
+            app:cornerRadius="12dp" />
 
-        <TextView
-            android:id="@+id/currentPatient"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="No Active Patient"
-            android:textSize="18sp"/>
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
-        <TextView
-            android:id="@+id/activePatient"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="No Active Patient"
-            android:textSize="18sp"
-            android:layout_marginTop="8dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Recent Patients"
-            android:textStyle="bold"
-            android:textSize="20sp"
-            android:layout_marginTop="30dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="• John Doe&#10;• Jane Smith"
-            android:textSize="18sp"
-            android:layout_marginTop="8dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Notifications"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_marginTop="25dp"/>
-
-        <TextView
-            android:id="@+id/notificationText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="✔ System Ready"/>
-
-        <Button
+        <!-- Logout at Bottom -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/logoutBtn"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:text="Logout"
-            android:layout_marginTop="30dp"/>
-
+            android:text="Logout Station"
+            android:textSize="14sp"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:textColor="#D32F2F"
+            app:strokeColor="#D32F2F"
+            app:cornerRadius="12dp" />
     </LinearLayout>
 
-</ScrollView>
+    <!-- RIGHT COLUMN: Active Emergency & Real-time Hospital Triage Response -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.2"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Active Dispatch Case"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor="#1A237E"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Info Card (Visual cues based on status) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/activeCaseCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="3dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:strokeWidth="2dp"
+            app:strokeColor="#CCCCCC">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/activePatient"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:text="No Active Patient"
+                            android:textSize="22sp"
+                            android:textStyle="bold"
+                            android:textColor="#333333" />
+
+                        <TextView
+                            android:id="@+id/activeTriageLevel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="STABLE"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/caseDetailsLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Transcribed Condition / Complaint:"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="#666666"
+                        android:layout_marginTop="20dp" />
+
+                    <TextView
+                        android:id="@+id/activeDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="No patient data transmitted yet. Use voice dispatch or register manually."
+                        android:textSize="16sp"
+                        android:textColor="#555555"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingMultiplier="1.2" />
+
+                    <TextView
+                        android:id="@+id/needsLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hospital Prep Needs:"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="#666666"
+                        android:layout_marginTop="16dp" />
+
+                    <TextView
+                        android:id="@+id/activeNeeds"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="N/A"
+                        android:textSize="16sp"
+                        android:textColor="#555555"
+                        android:layout_marginTop="8dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:background="#EEEEEE"
+                        android:layout_marginVertical="20dp" />
+
+                    <!-- Triage Hospital Response Status (CRITICAL HCI FEEDBACK LOOP) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="HOSPITAL RECEPTION STATUS"
+                        android:textStyle="bold"
+                        android:textSize="12dp"
+                        android:textColor="#999999" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="8dp">
+
+                        <TextView
+                            android:id="@+id/hospitalResponseIcon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="⏳"
+                            android:textSize="28sp"
+                            android:layout_marginEnd="12dp" />
+
+                        <TextView
+                            android:id="@+id/hospitalResponseText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Awaiting dispatch transmission..."
+                            android:textStyle="bold"
+                            android:textSize="18sp"
+                            android:textColor="#777777" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</LinearLayout>

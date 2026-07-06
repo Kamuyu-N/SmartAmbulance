@@ -1,10 +1,259 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".TriageActivity">
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    android:background="#ECEFF1"
+    android:padding="20dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- LEFT PANEL: Incoming Cases List -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🏥 TRIAGE CONSOLE"
+                android:textStyle="bold"
+                android:textSize="20sp"
+                android:textColor="#37474F" />
+
+            <Button
+                android:id="@+id/triageLogoutBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_alignParentEnd="true"
+                android:text="Logout"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:textColor="#D32F2F"
+                android:textSize="12sp"
+                android:padding="0dp" />
+        </RelativeLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Emergency Admissions Inbound"
+            android:textSize="14sp"
+            android:textColor="#546E7A"
+            android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Scrollable list of incoming cases -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#FFFFFF"
+            android:padding="8dp"
+            android:elevation="1dp">
+
+            <LinearLayout
+                android:id="@+id/casesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- RIGHT PANEL: Selected Case Details & Action Buttons -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.6"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Patient Detail Review"
+            android:textStyle="bold"
+            android:textSize="20sp"
+            android:textColor="#37474F"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Detail card containing info -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/triageDetailCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="3dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:strokeWidth="1dp"
+            app:strokeColor="#CFD8DC"
+            android:layout_marginBottom="16dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:id="@+id/triageDetailContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/triagePatientName"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:text="Select a case from the left list"
+                            android:textSize="24sp"
+                            android:textStyle="bold"
+                            android:textColor="#263238" />
+
+                        <TextView
+                            android:id="@+id/triageTriageBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CRITICAL"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="8dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/triageConditionLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Reported Condition / Voice Transcript:"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="#78909C"
+                        android:layout_marginTop="24dp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/triageCondition"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="No case currently loaded."
+                        android:textSize="18sp"
+                        android:textColor="#455A64"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingMultiplier="1.25" />
+
+                    <TextView
+                        android:id="@+id/triageNeedsLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Requested Hospital Equipment &amp; Resources:"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="#78909C"
+                        android:layout_marginTop="20dp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/triageNeeds"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text=""
+                        android:textSize="18sp"
+                        android:textColor="#455A64"
+                        android:layout_marginTop="8dp" />
+
+                    <View
+                        android:id="@+id/triageDivider"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#CFD8DC"
+                        android:layout_marginVertical="24dp"
+                        android:visibility="gone" />
+
+                    <!-- Current decision response display -->
+                    <LinearLayout
+                        android:id="@+id/currentStatusLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/currentStatusIcon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="⏳"
+                            android:textSize="28sp"
+                            android:layout_marginEnd="12dp" />
+
+                        <TextView
+                            android:id="@+id/currentStatusText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Awaiting response decision"
+                            android:textStyle="bold"
+                            android:textSize="18sp"
+                            android:textColor="#78909C" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </ScrollView>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- RESPONSE BUTTONS: GIANT TOUCH TARGETS (HCI Fitts's law) -->
+        <LinearLayout
+            android:id="@+id/responseButtonsLayout"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <!-- NO - NOT EQUIPPED -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeclineTriage"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="10dp"
+                android:backgroundTint="#C62828"
+                android:text="🔴 NO - NOT EQUIPPED"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                app:cornerRadius="16dp" />
+
+            <!-- YES - PREPARED -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAcceptTriage"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.2"
+                android:layout_marginStart="10dp"
+                android:backgroundTint="#2E7D32"
+                android:text="🟢 YES - PREPARED"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                app:cornerRadius="16dp" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

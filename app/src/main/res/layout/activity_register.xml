@@ -90,6 +90,7 @@
 
                 <!-- Name Input -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
@@ -109,6 +110,7 @@
 
                 <!-- Condition Input -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_condition"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="16dp"
@@ -177,6 +179,7 @@
 
                 <!-- Hospital Needs -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layout_hospital_needs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="24dp"

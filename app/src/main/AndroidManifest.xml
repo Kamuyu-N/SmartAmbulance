@@ -18,22 +18,32 @@
 
         <activity
             android:name=".LiveTransportActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false" />
 
         <activity
             android:name=".TriageActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false" />
 
         <activity
             android:name=".RegisterActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false" />
 
         <activity
             android:name=".DashboardActivity"
+            android:screenOrientation="sensorLandscape"
+            android:exported="false" />
+
+        <activity
+            android:name=".VoiceInputActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="false" />
 
         <activity
             android:name=".LoginActivity"
+            android:screenOrientation="sensorLandscape"
             android:exported="true">
 
             <intent-filter>
