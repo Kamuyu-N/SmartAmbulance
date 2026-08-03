@@ -29,6 +29,12 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
     private TextView currentStatusIcon, currentStatusText;
     private MaterialCardView triageDetailCard;
 
+    // New Views
+    private android.widget.ImageView triagePatientPhoto;
+    private MaterialCardView cardTriagePatientPhoto;
+    private LinearLayout layoutTriageRouting;
+    private TextView triageAssignedHospital, triageTravelDetails;
+
     private String selectedCaseId = "";
 
     @Override
@@ -56,6 +62,13 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         currentStatusIcon = findViewById(R.id.currentStatusIcon);
         currentStatusText = findViewById(R.id.currentStatusText);
         triageDetailCard = findViewById(R.id.triageDetailCard);
+
+        // Bind new views
+        triagePatientPhoto = findViewById(R.id.triagePatientPhoto);
+        cardTriagePatientPhoto = findViewById(R.id.cardTriagePatientPhoto);
+        layoutTriageRouting = findViewById(R.id.layoutTriageRouting);
+        triageAssignedHospital = findViewById(R.id.triageAssignedHospital);
+        triageTravelDetails = findViewById(R.id.triageTravelDetails);
 
         // Initialize repository
         EmergencyRepository.init(getApplicationContext());
@@ -189,9 +202,12 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
             } else if ("PREPARED".equals(status)) {
                 statusText.setText("🟢 EQUIPPED & READY");
                 statusText.setTextColor(Color.parseColor("#2E7D32"));
-            } else {
+            } else if ("NOT_PREPARED".equals(status)) {
                 statusText.setText("🔴 DIVERTED (NOT EQUIPPED)");
                 statusText.setTextColor(Color.parseColor("#C62828"));
+            } else if ("COMPLETED".equals(status)) {
+                statusText.setText("✅ ADMITTED & COMPLETED");
+                statusText.setTextColor(Color.parseColor("#2E7D32"));
             }
             
             layout.addView(statusText);
@@ -230,6 +246,24 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         triageCondition.setText(c.getCondition());
         triageNeeds.setText(c.getHospitalNeeds().isEmpty() ? "None specified" : c.getHospitalNeeds());
 
+        // Display patient photo
+        if (c.getImagePath() != null) {
+            android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeFile(c.getImagePath());
+            if (bitmap != null) {
+                triagePatientPhoto.setImageBitmap(bitmap);
+                cardTriagePatientPhoto.setVisibility(View.VISIBLE);
+            } else {
+                cardTriagePatientPhoto.setVisibility(View.GONE);
+            }
+        } else {
+            cardTriagePatientPhoto.setVisibility(View.GONE);
+        }
+
+        // Display routing details
+        triageAssignedHospital.setText("Destination: " + c.getAssignedHospital());
+        triageTravelDetails.setText(String.format(java.util.Locale.US, "Distance: %.1f km | Traffic: %s", c.getDistance(), c.getTrafficLevel()));
+        layoutTriageRouting.setVisibility(View.VISIBLE);
+
         // Update border indicator card based on triage priority
         if ("CRITICAL".equals(c.getTriageLevel())) {
             triageDetailCard.setStrokeColor(Color.parseColor("#E53935"));
@@ -248,14 +282,22 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
             currentStatusIcon.setText("⏳");
             currentStatusText.setText("Status: Awaiting review response");
             currentStatusText.setTextColor(Color.parseColor("#78909C"));
-        } else if ("PREPARED".equals(status)) {
-            currentStatusIcon.setText("🟢");
-            currentStatusText.setText("Status: Hospital Ready & Equipped");
-            currentStatusText.setTextColor(Color.parseColor("#2E7D32"));
-        } else if ("NOT_PREPARED".equals(status)) {
-            currentStatusIcon.setText("🔴");
-            currentStatusText.setText("Status: DIVERTED - Not Equipped");
-            currentStatusText.setTextColor(Color.parseColor("#C62828"));
+            responseButtonsLayout.setVisibility(View.VISIBLE);
+        } else {
+            responseButtonsLayout.setVisibility(View.GONE);
+            if ("PREPARED".equals(status)) {
+                currentStatusIcon.setText("🟢");
+                currentStatusText.setText("Status: Hospital Ready & Equipped");
+                currentStatusText.setTextColor(Color.parseColor("#2E7D32"));
+            } else if ("NOT_PREPARED".equals(status)) {
+                currentStatusIcon.setText("🔴");
+                currentStatusText.setText("Status: DIVERTED - Not Equipped");
+                currentStatusText.setTextColor(Color.parseColor("#C62828"));
+            } else if ("COMPLETED".equals(status)) {
+                currentStatusIcon.setText("✅");
+                currentStatusText.setText("Status: Patient Admitted & Completed");
+                currentStatusText.setTextColor(Color.parseColor("#2E7D32"));
+            }
         }
     }
 
@@ -271,6 +313,9 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         currentStatusLayout.setVisibility(View.GONE);
         responseButtonsLayout.setVisibility(View.GONE);
         
+        cardTriagePatientPhoto.setVisibility(View.GONE);
+        layoutTriageRouting.setVisibility(View.GONE);
+
         triageDetailCard.setStrokeColor(Color.parseColor("#CFD8DC"));
         triageDetailCard.setStrokeWidth(2);
     }

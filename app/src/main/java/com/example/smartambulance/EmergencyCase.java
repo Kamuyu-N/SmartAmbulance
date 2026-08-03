@@ -8,8 +8,16 @@ public class EmergencyCase {
     private String hospitalNeeds;
     private String status; // "PENDING", "PREPARED", "NOT_PREPARED"
     private long timestamp;
+    private String imagePath;
+    private String assignedHospital;
+    private double distance;
+    private String trafficLevel;
 
     public EmergencyCase(String id, String patientName, String triageLevel, String condition, String hospitalNeeds, String status, long timestamp) {
+        this(id, patientName, triageLevel, condition, hospitalNeeds, status, timestamp, null, "Not Assigned", 0.0, "Low");
+    }
+
+    public EmergencyCase(String id, String patientName, String triageLevel, String condition, String hospitalNeeds, String status, long timestamp, String imagePath, String assignedHospital, double distance, String trafficLevel) {
         this.id = id;
         this.patientName = patientName;
         this.triageLevel = triageLevel;
@@ -17,6 +25,10 @@ public class EmergencyCase {
         this.hospitalNeeds = hospitalNeeds;
         this.status = status;
         this.timestamp = timestamp;
+        this.imagePath = imagePath;
+        this.assignedHospital = assignedHospital;
+        this.distance = distance;
+        this.trafficLevel = trafficLevel;
     }
 
     public String getId() {
@@ -74,4 +86,37 @@ public class EmergencyCase {
     public void setTimestamp(long timestamp) {
         this.timestamp = timestamp;
     }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
+
+    public String getAssignedHospital() {
+        return assignedHospital;
+    }
+
+    public void setAssignedHospital(String assignedHospital) {
+        this.assignedHospital = assignedHospital;
+    }
+
+    public double getDistance() {
+        return distance;
+    }
+
+    public void setDistance(double distance) {
+        this.distance = distance;
+    }
+
+    public String getTrafficLevel() {
+        return trafficLevel;
+    }
+
+    public void setTrafficLevel(String trafficLevel) {
+        this.trafficLevel = trafficLevel;
+    }
 }
+

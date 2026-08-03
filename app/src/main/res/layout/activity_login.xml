@@ -1,251 +1,273 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:background="#F4F6F9">
+    android:orientation="horizontal"
+    android:baselineAligned="false"
+    android:background="@color/colorNavy">
 
+    <!-- ── LEFT: Branding Panel ── -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:baselineAligned="false"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.1"
+        android:background="@color/colorNavyMid"
+        android:gravity="center"
+        android:orientation="vertical"
         android:padding="32dp">
 
-        <!-- Left Branding Panel (HCI: high contrast, clear visual hierarchy) -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1.2"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="24dp">
+        <!-- Logo -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            app:cardCornerRadius="50dp"
+            app:cardBackgroundColor="@color/colorRed"
+            app:cardElevation="8dp"
+            app:strokeWidth="0dp">
 
             <ImageView
-                android:id="@+id/logo"
-                android:layout_width="160dp"
-                android:layout_height="160dp"
-                android:src="@mipmap/ic_launcher"
-                app:tint="#D32F2F" />
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/ic_medical_services"
+                android:tint="@color/white"
+                android:padding="24dp"
+                android:scaleType="fitCenter" />
+        </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Smart Ambulance"
-                android:textStyle="bold"
-                android:textSize="36sp"
-                android:textColor="#0D47A1"
-                android:layout_marginTop="20dp"
-                android:textAlignment="center" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SMART AMBULANCE"
+            android:textStyle="bold"
+            android:textSize="26sp"
+            android:textColor="@color/colorTextPrimary"
+            android:letterSpacing="0.08"
+            android:layout_marginTop="24dp"
+            android:textAlignment="center" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Emergency Response &amp; Triage System"
-                android:textSize="18sp"
-                android:textColor="#555555"
-                android:layout_marginTop="8dp"
-                android:textAlignment="center" />
-                
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Designed for high-speed, high-stress clinical workflows"
-                android:textSize="14sp"
-                android:textStyle="italic"
-                android:textColor="#888888"
-                android:layout_marginTop="24dp"
-                android:textAlignment="center" />
-        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Emergency Response &amp; Triage System"
+            android:textSize="14sp"
+            android:textColor="@color/colorTextMuted"
+            android:layout_marginTop="8dp"
+            android:textAlignment="center" />
 
-        <!-- Vertical Divider -->
+        <!-- Divider bar -->
         <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:background="#DDDDDD"
-            android:layout_marginHorizontal="16dp" />
+            android:layout_width="48dp"
+            android:layout_height="3dp"
+            android:background="@color/colorRed"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp" />
 
-        <!-- Right Credentials & Role Selector Panel -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1.8"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:padding="24dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="1. SELECT YOUR CURRENT ROLE"
-                android:textStyle="bold"
-                android:textSize="14sp"
-                android:textColor="#444444"
-                android:layout_marginBottom="12dp" />
-
-            <!-- Large Role Toggle Buttons (HCI: Fitts's Law, large targets) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="24dp">
-
-                <!-- Paramedic Role Card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_role_paramedic"
-                    android:layout_width="0dp"
-                    android:layout_height="90dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp"
-                    app:strokeColor="#0D47A1"
-                    app:strokeWidth="3dp"
-                    app:cardBackgroundColor="#E3F2FD">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="🚑"
-                            android:textSize="24sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="PARAMEDIC CREW"
-                            android:textStyle="bold"
-                            android:textSize="14sp"
-                            android:textColor="#0D47A1"
-                            android:layout_marginTop="4dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Triage Role Card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_role_triage"
-                    android:layout_width="0dp"
-                    android:layout_height="90dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp"
-                    app:strokeColor="#CCCCCC"
-                    app:strokeWidth="1dp"
-                    app:cardBackgroundColor="#FFFFFF">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="8dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="🏥"
-                            android:textSize="24sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="HOSPITAL TRIAGE"
-                            android:textStyle="bold"
-                            android:textSize="14sp"
-                            android:textColor="#555555"
-                            android:layout_marginTop="4dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="2. ENTER CREDENTIALS"
-                android:textStyle="bold"
-                android:textSize="14sp"
-                android:textColor="#444444"
-                android:layout_marginBottom="12dp" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/email"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Staff Email / ID"
-                    android:inputType="textEmailAddress"
-                    android:minHeight="55dp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:endIconMode="password_toggle"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/password"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Security Password"
-                    android:inputType="textPassword"
-                    android:minHeight="55dp" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp">
-
-                <CheckBox
-                    android:id="@+id/rememberMe"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Remember station login"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true" />
-
-                <TextView
-                    android:id="@+id/forgotPassword"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Reset PIN/Password"
-                    android:textColor="#0D47A1"
-                    android:textStyle="bold"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true" />
-            </RelativeLayout>
-
-            <!-- Big Login Button (HCI: Fitts's Law, 64dp height for massive touch area) -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/loginBtn"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:text="SECURE LOG IN"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:backgroundTint="#0D47A1"
-                android:textColor="#FFFFFF"
-                app:cornerRadius="12dp" />
-
-        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Designed for high-speed,\nhigh-stress clinical workflows"
+            android:textSize="12sp"
+            android:textStyle="italic"
+            android:textColor="@color/colorTextMuted"
+            android:textAlignment="center"
+            android:lineSpacingMultiplier="1.4" />
     </LinearLayout>
-</ScrollView>
+
+    <!-- ── Vertical Divider ── -->
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/colorNavyBorder" />
+
+    <!-- ── RIGHT: Credentials Panel ── -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.6"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="40dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="STEP 1 — SELECT ROLE"
+            android:textStyle="bold"
+            android:textSize="11sp"
+            android:textColor="@color/colorTextMuted"
+            android:letterSpacing="0.12"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Role Selector -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="28dp">
+
+            <!-- Paramedic Role Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_role_paramedic"
+                android:layout_width="0dp"
+                android:layout_height="80dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/colorRed"
+                app:strokeWidth="2dp"
+                app:cardBackgroundColor="@color/colorNavySurface">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:src="@drawable/ic_medical_services"
+                        android:tint="@color/colorRed"
+                        android:layout_marginEnd="10dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="PARAMEDIC\nCREW"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:textColor="@color/colorTextPrimary"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Triage Role Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_role_triage"
+                android:layout_width="0dp"
+                android:layout_height="80dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/colorNavyBorder"
+                app:strokeWidth="2dp"
+                app:cardBackgroundColor="@color/colorNavySurface">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:src="@drawable/ic_local_hospital"
+                        android:tint="@color/colorTextMuted"
+                        android:layout_marginEnd="10dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="HOSPITAL\nTRIAGE"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:textColor="@color/colorTextMuted"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="STEP 2 — ENTER CREDENTIALS"
+            android:textStyle="bold"
+            android:textSize="11sp"
+            android:textColor="@color/colorTextMuted"
+            android:letterSpacing="0.12"
+            android:layout_marginBottom="12dp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:errorEnabled="true"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Staff Email / ID"
+                android:inputType="textEmailAddress"
+                android:minHeight="52dp"
+                android:textColor="@color/colorTextPrimary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:endIconMode="password_toggle"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Security Password"
+                android:inputType="textPassword"
+                android:minHeight="52dp"
+                android:textColor="@color/colorTextPrimary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp">
+
+            <CheckBox
+                android:id="@+id/rememberMe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Remember station login"
+                android:textColor="@color/colorTextMuted"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true" />
+
+            <TextView
+                android:id="@+id/forgotPassword"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Reset Password"
+                android:textColor="@color/colorRed"
+                android:textStyle="bold"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true" />
+        </RelativeLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/loginBtn"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="SECURE LOG IN"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="@color/colorRed"
+            android:textColor="@color/white"
+            android:letterSpacing="0.06"
+            app:cornerRadius="10dp" />
+
+    </LinearLayout>
+</LinearLayout>

@@ -66,10 +66,12 @@ public class EmergencyRepository {
 
     public static synchronized EmergencyCase getLatestCase(Context context) {
         init(context);
-        if (casesList.isEmpty()) {
-            return null;
+        for (EmergencyCase c : casesList) {
+            if (!"COMPLETED".equals(c.getStatus())) {
+                return c;
+            }
         }
-        return casesList.get(0);
+        return null;
     }
 
     public static synchronized EmergencyCase getCaseById(Context context, String id) {
@@ -97,6 +99,10 @@ public class EmergencyRepository {
                 obj.put("hospitalNeeds", c.getHospitalNeeds());
                 obj.put("status", c.getStatus());
                 obj.put("timestamp", c.getTimestamp());
+                obj.put("imagePath", c.getImagePath());
+                obj.put("assignedHospital", c.getAssignedHospital());
+                obj.put("distance", c.getDistance());
+                obj.put("trafficLevel", c.getTrafficLevel());
                 jsonArray.put(obj);
             }
             editor.putString(KEY_CASES, jsonArray.toString());
@@ -123,7 +129,11 @@ public class EmergencyRepository {
                         obj.getString("condition"),
                         obj.getString("hospitalNeeds"),
                         obj.getString("status"),
-                        obj.getLong("timestamp")
+                        obj.getLong("timestamp"),
+                        obj.isNull("imagePath") ? null : obj.optString("imagePath", null),
+                        obj.optString("assignedHospital", "Not Assigned"),
+                        obj.optDouble("distance", 0.0),
+                        obj.optString("trafficLevel", "Low")
                     );
                     casesList.add(c);
                 }
@@ -147,7 +157,11 @@ public class EmergencyRepository {
                 "Suspected myocardial infarction (heart attack). Patient is experiencing crushing chest pain radiating to left arm. SpO2 is 88%, pulse is 110 bpm.",
                 "Cardiology team, oxygen, ECG machine setup in trauma bay 1",
                 "PENDING",
-                System.currentTimeMillis() - 600000 // 10 mins ago
+                System.currentTimeMillis() - 600000, // 10 mins ago
+                null,
+                "Kenyatta National Hospital",
+                1.8,
+                "Low"
         ));
 
         casesList.add(new EmergencyCase(
@@ -157,7 +171,11 @@ public class EmergencyRepository {
                 "Open fracture of the left tibia due to motorcycle accident. Active bleeding controlled with pressure dressing. Pain is severe.",
                 "Orthopedic surgeon consult, sterile dressing, pain management",
                 "PREPARED",
-                System.currentTimeMillis() - 1200000 // 20 mins ago
+                System.currentTimeMillis() - 1200000, // 20 mins ago
+                null,
+                "Nairobi Hospital",
+                2.4,
+                "Moderate"
         ));
     }
 }

@@ -11,6 +11,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,15 +29,19 @@ import java.util.UUID;
 public class VoiceInputActivity extends AppCompatActivity {
 
     private static final int REQUEST_RECORD_AUDIO_PERMISSION = 200;
+    private static final int REQ_CODE_CAMERA = 401;
+    private static final int REQ_CODE_SELECT_HOSPITAL = 502;
 
-    private Button backBtn, btnVoiceCritical, btnVoiceUrgent, btnVoiceStable, btnVoiceSubmit;
-    private MaterialCardView micCard;
+    private Button backBtn, btnVoiceCritical, btnVoiceUrgent, btnVoiceStable, btnVoiceSubmit, btnVoiceAddPhoto;
+    private MaterialCardView micCard, cardVoicePhoto;
+    private ImageView imageVoicePatientPhoto;
     private TextView micIconText, micLabel, listeningStatus;
     private TextInputEditText voiceInputName, voiceInputCondition, voiceInputNeeds;
 
     private SpeechRecognizer speechRecognizer;
     private boolean isListening = false;
     private String selectedTriage = "STABLE"; // Default
+    private String currentPhotoPath = null;
 
     // Simulator presets in case of emulator / no Google Speech Services
     private int simulationIndex = 0;
@@ -57,7 +62,10 @@ public class VoiceInputActivity extends AppCompatActivity {
         btnVoiceUrgent = findViewById(R.id.btnVoiceUrgent);
         btnVoiceStable = findViewById(R.id.btnVoiceStable);
         btnVoiceSubmit = findViewById(R.id.btnVoiceSubmit);
+        btnVoiceAddPhoto = findViewById(R.id.btnVoiceAddPhoto);
         micCard = findViewById(R.id.micCard);
+        cardVoicePhoto = findViewById(R.id.cardVoicePhoto);
+        imageVoicePatientPhoto = findViewById(R.id.imageVoicePatientPhoto);
         micIconText = findViewById(R.id.micIconText);
         micLabel = findViewById(R.id.micLabel);
         listeningStatus = findViewById(R.id.listeningStatus);
@@ -83,6 +91,10 @@ public class VoiceInputActivity extends AppCompatActivity {
             }
         });
 
+        btnVoiceAddPhoto.setOnClickListener(v -> {
+            checkCameraPermissionAndCapture();
+        });
+
         btnVoiceSubmit.setOnClickListener(v -> {
             String name = voiceInputName.getText().toString().trim();
             String condition = voiceInputCondition.getText().toString().trim();
@@ -94,23 +106,14 @@ public class VoiceInputActivity extends AppCompatActivity {
                 return;
             }
 
-            // Create new emergency case
-            String id = "case_" + UUID.randomUUID().toString().substring(0, 8);
-            EmergencyCase newCase = new EmergencyCase(
-                    id,
-                    name.isEmpty() ? "Unknown Patient" : name,
-                    selectedTriage,
-                    condition,
-                    needs.isEmpty() ? "None specified" : needs,
-                    "PENDING",
-                    System.currentTimeMillis()
-            );
-
-            // Save to repository
-            EmergencyRepository.addCase(this, newCase);
-
-            Toast.makeText(this, "Dispatch Transmitted successfully!", Toast.LENGTH_LONG).show();
-            finish();
+            // Route to Hospital Selection screen before dispatching
+            Intent intent = new Intent(VoiceInputActivity.this, HospitalSelectionActivity.class);
+            intent.putExtra("patientName", name.isEmpty() ? "Unknown Patient" : name);
+            intent.putExtra("triageLevel", selectedTriage);
+            intent.putExtra("condition", condition);
+            intent.putExtra("hospitalNeeds", needs.isEmpty() ? "None specified" : needs);
+            intent.putExtra("imagePath", currentPhotoPath);
+            startActivityForResult(intent, REQ_CODE_SELECT_HOSPITAL);
         });
 
         // Initialize Speech Recognizer if available
@@ -160,8 +163,6 @@ public class VoiceInputActivity extends AppCompatActivity {
 
                 @Override
                 public void onError(int error) {
-                    // Speech recognition errors (e.g. running on emulator)
-                    // We fall back to simulation to keep the app functional
                     isListening = false;
                     resetMicButton();
                     triggerFallbackSimulation();
@@ -199,8 +200,7 @@ public class VoiceInputActivity extends AppCompatActivity {
     private void startListening() {
         isListening = true;
         
-        // Visual updates
-        micCard.setCardBackgroundColor(Color.parseColor("#E53935")); // brighter pulsing red
+        micCard.setCardBackgroundColor(Color.parseColor("#E53935"));
         micIconText.setText("🛑");
         micLabel.setText("STOP");
         listeningStatus.setText("Initializing Microphone...");
@@ -211,7 +211,6 @@ public class VoiceInputActivity extends AppCompatActivity {
             intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
             speechRecognizer.startListening(intent);
         } else {
-            // Speech recognizer not available (e.g., emulator) -> Simulate speaking
             new Handler(Looper.getMainLooper()).postDelayed(this::triggerFallbackSimulation, 1500);
         }
     }
@@ -225,7 +224,7 @@ public class VoiceInputActivity extends AppCompatActivity {
     }
 
     private void resetMicButton() {
-        micCard.setCardBackgroundColor(Color.parseColor("#D32F2F")); // default dark red
+        micCard.setCardBackgroundColor(Color.parseColor("#D32F2F"));
         micIconText.setText("🎙️");
         micLabel.setText("START");
         listeningStatus.setText("Tap Microphone to Dictate");
@@ -235,7 +234,6 @@ public class VoiceInputActivity extends AppCompatActivity {
         resetMicButton();
         Toast.makeText(this, "Speech Recognition Simulator Active", Toast.LENGTH_SHORT).show();
         
-        // Grab one of the mock paramedic reports
         String mockReport = simulatedTranscripts[simulationIndex];
         simulationIndex = (simulationIndex + 1) % simulatedTranscripts.length;
 
@@ -243,14 +241,9 @@ public class VoiceInputActivity extends AppCompatActivity {
         processTranscriptNLP(mockReport);
     }
 
-    /**
-     * HCI FEATURE: Intelligent NLP Parsing
-     * Automatically extracts name, triage priority, and hospital needs from the spoken transcript
-     */
     private void processTranscriptNLP(String text) {
         String lowerText = text.toLowerCase();
 
-        // 1. Triage level auto-detection
         if (lowerText.contains("critical") || lowerText.contains("cardiac") || lowerText.contains("heart attack") || lowerText.contains("unconscious")) {
             selectTriage("CRITICAL");
         } else if (lowerText.contains("urgent") || lowerText.contains("fracture") || lowerText.contains("bleeding") || lowerText.contains("accident")) {
@@ -259,19 +252,16 @@ public class VoiceInputActivity extends AppCompatActivity {
             selectTriage("STABLE");
         }
 
-        // 2. Patient name extraction
         if (lowerText.contains("patient")) {
             int index = lowerText.indexOf("patient");
             String sub = text.substring(index + 7).trim();
             String[] words = sub.split("\\s+");
             if (words.length >= 2) {
-                // Capitalize and set name
                 String name = words[0] + " " + words[1].replace(".", "").replace(",", "");
                 voiceInputName.setText(name);
             }
         }
 
-        // 3. Needs auto-fill recommendations
         StringBuilder needsBuilder = new StringBuilder();
         if (lowerText.contains("cardiac") || lowerText.contains("chest pain") || lowerText.contains("heart")) {
             needsBuilder.append("Cardiology team, ECG, Oxygen setup. ");
@@ -289,6 +279,64 @@ public class VoiceInputActivity extends AppCompatActivity {
         voiceInputNeeds.setText(needsBuilder.toString().trim());
     }
 
+    private void checkCameraPermissionAndCapture() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 402);
+        } else {
+            launchCamera();
+        }
+    }
+
+    private void launchCamera() {
+        Intent takePictureIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+        try {
+            startActivityForResult(takePictureIntent, REQ_CODE_CAMERA);
+        } catch (Exception e) {
+            Toast.makeText(this, "Camera app not responsive. Using simulator photo.", Toast.LENGTH_LONG).show();
+            simulateCapturedPhoto();
+        }
+    }
+
+    private void simulateCapturedPhoto() {
+        try {
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(300, 200, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+            android.graphics.Paint paint = new android.graphics.Paint();
+            paint.setColor(android.graphics.Color.parseColor("#1565C0"));
+            canvas.drawRect(0, 0, 300, 200, paint);
+            
+            paint.setColor(android.graphics.Color.WHITE);
+            paint.setTextSize(22);
+            paint.setTextAlign(android.graphics.Paint.Align.CENTER);
+            paint.setAntiAlias(true);
+            canvas.drawText("PATIENT PHOTO", 150, 90, paint);
+            canvas.drawText("(CAMERA SIMULATOR)", 150, 130, paint);
+            
+            currentPhotoPath = saveToCache(bitmap);
+            if (currentPhotoPath != null) {
+                imageVoicePatientPhoto.setImageBitmap(bitmap);
+                cardVoicePhoto.setVisibility(android.view.View.VISIBLE);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private String saveToCache(android.graphics.Bitmap bitmap) {
+        try {
+            java.io.File cachePath = new java.io.File(getCacheDir(), "patient_photos");
+            cachePath.mkdirs();
+            java.io.File file = new java.io.File(cachePath, "photo_" + System.currentTimeMillis() + ".jpg");
+            java.io.FileOutputStream stream = new java.io.FileOutputStream(file);
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, stream);
+            stream.close();
+            return file.getAbsolutePath();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -297,7 +345,37 @@ public class VoiceInputActivity extends AppCompatActivity {
                 startListening();
             } else {
                 Toast.makeText(this, "Microphone permission denied. Using simulator mode.", Toast.LENGTH_LONG).show();
-                startListening(); // Let it fall back to simulator
+                startListening();
+            }
+        } else if (requestCode == 402) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchCamera();
+            } else {
+                Toast.makeText(this, "Camera permission denied. Using simulator photo.", Toast.LENGTH_SHORT).show();
+                simulateCapturedPhoto();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_CODE_SELECT_HOSPITAL) {
+            if (resultCode == RESULT_OK) {
+                finish();
+            }
+            return;
+        }
+        if (resultCode == RESULT_OK && requestCode == REQ_CODE_CAMERA) {
+            if (data != null && data.getExtras() != null && data.getExtras().get("data") != null) {
+                android.graphics.Bitmap imageBitmap = (android.graphics.Bitmap) data.getExtras().get("data");
+                currentPhotoPath = saveToCache(imageBitmap);
+                if (currentPhotoPath != null) {
+                    imageVoicePatientPhoto.setImageBitmap(imageBitmap);
+                    cardVoicePhoto.setVisibility(android.view.View.VISIBLE);
+                }
+            } else {
+                simulateCapturedPhoto();
             }
         }
     }
@@ -310,3 +388,4 @@ public class VoiceInputActivity extends AppCompatActivity {
         }
     }
 }
+

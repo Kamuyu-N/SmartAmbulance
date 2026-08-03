@@ -1,7 +1,19 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Night theme mirrors the base – our app is always dark -->
     <style name="Base.Theme.SmartAmbulance" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/colorRed</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/colorNavyMid</item>
+        <item name="colorOnPrimaryContainer">@color/colorTextPrimary</item>
+        <item name="colorSurface">@color/colorNavy</item>
+        <item name="colorOnSurface">@color/colorTextPrimary</item>
+        <item name="colorSurfaceVariant">@color/colorNavySurface</item>
+        <item name="colorOnSurfaceVariant">@color/colorTextMuted</item>
+        <item name="colorOutline">@color/colorNavyBorder</item>
+        <item name="android:windowBackground">@color/colorNavy</item>
+        <item name="colorOnBackground">@color/colorTextPrimary</item>
+        <item name="android:textColorHint">@color/colorTextMuted</item>
     </style>
+
+    <style name="Theme.SmartAmbulance" parent="Base.Theme.SmartAmbulance" />
 </resources>

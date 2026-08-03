@@ -5,58 +5,76 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:baselineAligned="false"
-    android:background="#ECEFF1"
-    android:padding="20dp">
+    android:background="@color/colorNavy">
 
-    <!-- LEFT PANEL: Incoming Cases List -->
+    <!-- ── LEFT PANEL: Incoming Cases List ── -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
+        android:background="@color/colorNavyMid"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="14dp">
 
-        <RelativeLayout
+        <!-- Header Row -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp">
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="6dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_local_hospital"
+                android:tint="@color/colorRed"
+                android:layout_marginEnd="8dp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="🏥 TRIAGE CONSOLE"
+                android:text="TRIAGE CONSOLE"
                 android:textStyle="bold"
-                android:textSize="20sp"
-                android:textColor="#37474F" />
+                android:textSize="14sp"
+                android:letterSpacing="0.06"
+                android:textColor="@color/colorTextPrimary" />
 
             <Button
                 android:id="@+id/triageLogoutBtn"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_alignParentEnd="true"
-                android:text="Logout"
+                android:layout_height="36dp"
+                android:text="Log Out"
                 style="@style/Widget.Material3.Button.TextButton"
-                android:textColor="#D32F2F"
+                android:textColor="@color/colorTextMuted"
                 android:textSize="12sp"
                 android:padding="0dp" />
-        </RelativeLayout>
+        </LinearLayout>
 
+        <!-- Subtitle -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Emergency Admissions Inbound"
-            android:textSize="14sp"
-            android:textColor="#546E7A"
+            android:text="EMERGENCY ADMISSIONS INBOUND"
+            android:textSize="9sp"
+            android:letterSpacing="0.12"
+            android:textColor="@color/colorTextMuted"
             android:textStyle="bold"
             android:layout_marginBottom="12dp" />
 
-        <!-- Scrollable list of incoming cases -->
+        <!-- Divider -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/colorNavyBorder"
+            android:layout_marginBottom="10dp" />
+
+        <!-- Scrollable cases -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#FFFFFF"
-            android:padding="8dp"
-            android:elevation="1dp">
+            android:padding="2dp">
 
             <LinearLayout
                 android:id="@+id/casesContainer"
@@ -66,35 +84,42 @@
         </ScrollView>
     </LinearLayout>
 
-    <!-- RIGHT PANEL: Selected Case Details & Action Buttons -->
+    <!-- Vertical Divider -->
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/colorNavyBorder" />
+
+    <!-- ── RIGHT PANEL: Case Detail + Action Buttons ── -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1.6"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="14dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Patient Detail Review"
+            android:text="PATIENT DETAIL REVIEW"
             android:textStyle="bold"
-            android:textSize="20sp"
-            android:textColor="#37474F"
-            android:layout_marginBottom="16dp" />
+            android:textSize="11sp"
+            android:letterSpacing="0.12"
+            android:textColor="@color/colorTextMuted"
+            android:layout_marginBottom="12dp" />
 
-        <!-- Detail card containing info -->
+        <!-- Detail Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/triageDetailCard"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="3dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="@color/colorNavyMid"
             app:strokeWidth="1dp"
-            app:strokeColor="#CFD8DC"
-            android:layout_marginBottom="16dp">
+            app:strokeColor="@color/colorNavyBorder"
+            android:layout_marginBottom="12dp">
 
             <ScrollView
                 android:layout_width="match_parent"
@@ -106,8 +131,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="24dp">
+                    android:padding="20dp">
 
+                    <!-- Patient name + triage badge -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -119,33 +145,82 @@
                             android:layout_width="0dp"
                             android:layout_weight="1"
                             android:layout_height="wrap_content"
-                            android:text="Select a case from the left list"
-                            android:textSize="24sp"
+                            android:text="Select a case from the left panel"
+                            android:textSize="22sp"
                             android:textStyle="bold"
-                            android:textColor="#263238" />
+                            android:textColor="@color/colorTextPrimary" />
 
                         <TextView
                             android:id="@+id/triageTriageBadge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="CRITICAL"
-                            android:textColor="#FFFFFF"
-                            android:textSize="14sp"
+                            android:textColor="@color/white"
+                            android:textSize="12sp"
                             android:textStyle="bold"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="8dp"
                             android:visibility="gone" />
                     </LinearLayout>
 
+                    <!-- Patient Photo -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardTriagePatientPhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="130dp"
+                        android:layout_marginTop="12dp"
+                        app:cardCornerRadius="10dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="@color/colorNavyBorder"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:id="@+id/triagePatientPhoto"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Routing info -->
+                    <LinearLayout
+                        android:id="@+id/layoutTriageRouting"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/triageAssignedHospital"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Destination: Not Assigned"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:textColor="@color/colorRed" />
+
+                        <TextView
+                            android:id="@+id/triageTravelDetails"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Distance: -- | Traffic: --"
+                            android:textSize="12sp"
+                            android:textColor="@color/colorTextMuted"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+
+                    <!-- Condition label -->
                     <TextView
                         android:id="@+id/triageConditionLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Reported Condition / Voice Transcript:"
+                        android:text="REPORTED CONDITION / VOICE TRANSCRIPT"
                         android:textStyle="bold"
-                        android:textSize="14sp"
-                        android:textColor="#78909C"
-                        android:layout_marginTop="24dp"
+                        android:textSize="10sp"
+                        android:letterSpacing="0.1"
+                        android:textColor="@color/colorTextMuted"
+                        android:layout_marginTop="20dp"
                         android:visibility="gone" />
 
                     <TextView
@@ -153,20 +228,22 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="No case currently loaded."
-                        android:textSize="18sp"
-                        android:textColor="#455A64"
+                        android:textSize="17sp"
+                        android:textColor="@color/colorTextPrimary"
                         android:layout_marginTop="8dp"
-                        android:lineSpacingMultiplier="1.25" />
+                        android:lineSpacingMultiplier="1.3" />
 
+                    <!-- Needs label -->
                     <TextView
                         android:id="@+id/triageNeedsLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Requested Hospital Equipment &amp; Resources:"
+                        android:text="REQUESTED EQUIPMENT &amp; RESOURCES"
                         android:textStyle="bold"
-                        android:textSize="14sp"
-                        android:textColor="#78909C"
-                        android:layout_marginTop="20dp"
+                        android:textSize="10sp"
+                        android:letterSpacing="0.1"
+                        android:textColor="@color/colorTextMuted"
+                        android:layout_marginTop="18dp"
                         android:visibility="gone" />
 
                     <TextView
@@ -174,19 +251,19 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text=""
-                        android:textSize="18sp"
-                        android:textColor="#455A64"
+                        android:textSize="17sp"
+                        android:textColor="@color/colorTextPrimary"
                         android:layout_marginTop="8dp" />
 
                     <View
                         android:id="@+id/triageDivider"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#CFD8DC"
-                        android:layout_marginVertical="24dp"
+                        android:background="@color/colorNavyBorder"
+                        android:layout_marginVertical="20dp"
                         android:visibility="gone" />
 
-                    <!-- Current decision response display -->
+                    <!-- Current status display -->
                     <LinearLayout
                         android:id="@+id/currentStatusLayout"
                         android:layout_width="match_parent"
@@ -195,13 +272,23 @@
                         android:gravity="center_vertical"
                         android:visibility="gone">
 
-                        <TextView
-                            android:id="@+id/currentStatusIcon"
+                        <!-- Status emoji wrapped in badge chip -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="⏳"
-                            android:textSize="28sp"
-                            android:layout_marginEnd="12dp" />
+                            app:cardCornerRadius="8dp"
+                            app:cardBackgroundColor="@color/colorNavySurface"
+                            app:cardElevation="0dp"
+                            app:strokeWidth="0dp">
+
+                            <TextView
+                                android:id="@+id/currentStatusIcon"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="⏳"
+                                android:textSize="22sp"
+                                android:padding="8dp" />
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
                             android:id="@+id/currentStatusText"
@@ -209,49 +296,50 @@
                             android:layout_height="wrap_content"
                             android:text="Awaiting response decision"
                             android:textStyle="bold"
-                            android:textSize="18sp"
-                            android:textColor="#78909C" />
+                            android:textSize="17sp"
+                            android:textColor="@color/colorTextMuted"
+                            android:layout_marginStart="12dp" />
                     </LinearLayout>
 
                 </LinearLayout>
             </ScrollView>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- RESPONSE BUTTONS: GIANT TOUCH TARGETS (HCI Fitts's law) -->
+        <!-- Response Buttons — large touch targets, text only (no emoji) -->
         <LinearLayout
             android:id="@+id/responseButtonsLayout"
             android:layout_width="match_parent"
-            android:layout_height="96dp"
+            android:layout_height="88dp"
             android:orientation="horizontal"
             android:visibility="gone">
 
-            <!-- NO - NOT EQUIPPED -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDeclineTriage"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_marginEnd="10dp"
-                android:backgroundTint="#C62828"
-                android:text="🔴 NO - NOT EQUIPPED"
-                android:textSize="18sp"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="@color/colorRedDark"
+                android:text="NOT EQUIPPED"
+                android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                app:cornerRadius="16dp" />
+                android:letterSpacing="0.04"
+                android:textColor="@color/white"
+                app:cornerRadius="12dp" />
 
-            <!-- YES - PREPARED -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAcceptTriage"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1.2"
-                android:layout_marginStart="10dp"
-                android:backgroundTint="#2E7D32"
-                android:text="🟢 YES - PREPARED"
-                android:textSize="18sp"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/colorGreenDark"
+                android:text="PREPARED &amp; READY"
+                android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                app:cornerRadius="16dp" />
+                android:letterSpacing="0.04"
+                android:textColor="@color/white"
+                app:cornerRadius="12dp" />
         </LinearLayout>
 
     </LinearLayout>
