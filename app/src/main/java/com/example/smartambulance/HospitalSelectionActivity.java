@@ -43,6 +43,11 @@ import com.google.android.material.card.MaterialCardView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.io.IOException;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 public class HospitalSelectionActivity extends AppCompatActivity implements OnMapReadyCallback {
 
@@ -400,59 +405,75 @@ public class HospitalSelectionActivity extends AppCompatActivity implements OnMa
                                     errorMessage, Toast.LENGTH_LONG).show();
                         });
                     }
-                }, BuildConfig.MAPS_API_KEY);
+                });
     }
 
     private void drawRoute(Hospital hospital) {
-        drawStraightLine(hospital);
+        fetchDirectionsAndDraw(hospital);
     }
+
+    private final OkHttpClient client = new OkHttpClient();
 
     private void fetchDirectionsAndDraw(Hospital hospital) {
         if (googleMap == null || currentLocation == null) return;
         
         new Thread(() -> {
             try {
+                String apiKey = BuildConfig.TOMTOM_API_KEY;
                 String origin = currentLocation.getLatitude() + "," + currentLocation.getLongitude();
                 String dest = hospital.getLatitude() + "," + hospital.getLongitude();
-                String apiKey = BuildConfig.MAPS_API_KEY;
-                String urlStr = "https://maps.googleapis.com/maps/api/directions/json?origin=" 
-                        + origin + "&destination=" + dest + "&departure_time=now&key=" + apiKey;
-
-                java.net.URL url = new java.net.URL(urlStr);
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("GET");
-                java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line);
-                }
-                reader.close();
                 
-                org.json.JSONObject root = new org.json.JSONObject(sb.toString());
+                String urlStr = "https://api.tomtom.com/routing/1/calculateRoute/" 
+                        + origin + ":" + dest + "/json?key=" + apiKey + "&traffic=true";
+
+                Request request = new Request.Builder()
+                        .url(urlStr)
+                        .build();
+
+                String responseBodyStr = null;
+                try (Response response = client.newCall(request).execute()) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        responseBodyStr = response.body().string();
+                    }
+                }
+                
+                if (responseBodyStr == null) {
+                    runOnUiThread(() -> drawStraightLine(hospital));
+                    return;
+                }
+
+                org.json.JSONObject root = new org.json.JSONObject(responseBodyStr);
                 org.json.JSONArray routes = root.optJSONArray("routes");
                 if (routes != null && routes.length() > 0) {
                     org.json.JSONObject route = routes.getJSONObject(0);
-                    org.json.JSONObject polyline = route.getJSONObject("overview_polyline");
-                    String points = polyline.getString("points");
+                    org.json.JSONObject summary = route.getJSONObject("summary");
                     
-                    org.json.JSONObject leg = route.getJSONArray("legs").getJSONObject(0);
+                    int travelTimeSeconds = summary.getInt("travelTimeInSeconds");
+                    int durationMins = (int) Math.ceil(travelTimeSeconds / 60.0);
                     
-                    int durationMins = hospital.getEstimatedMinutes();
-                    if (leg.has("duration_in_traffic")) {
-                        durationMins = (int) Math.ceil(leg.getJSONObject("duration_in_traffic").getInt("value") / 60.0);
-                        hospital.setTrafficEstimate(durationMins > hospital.getEstimatedMinutes() + 5 ? "Heavy" : "Moderate");
-                    } else if (leg.has("duration")) {
-                        durationMins = (int) Math.ceil(leg.getJSONObject("duration").getInt("value") / 60.0);
+                    int noTrafficSeconds = summary.optInt("noTrafficTravelTimeInSeconds", travelTimeSeconds);
+                    String trafficState;
+                    if (travelTimeSeconds > noTrafficSeconds + 300) {
+                        trafficState = "Heavy";
+                    } else if (travelTimeSeconds > noTrafficSeconds + 60) {
+                        trafficState = "Moderate";
+                    } else {
+                        trafficState = "Low";
                     }
-                    hospital.setEstimatedMinutes(durationMins);
-                    hospital.setRoutePolyline(points);
                     
-                    List<LatLng> decodedPath = decodePoly(points);
+                    hospital.setEstimatedMinutes(durationMins);
+                    hospital.setTrafficEstimate(trafficState);
+                    
+                    org.json.JSONArray legs = route.getJSONArray("legs");
+                    org.json.JSONArray points = legs.getJSONObject(0).getJSONArray("points");
+                    List<LatLng> decodedPath = new ArrayList<>();
+                    for (int i = 0; i < points.length(); i++) {
+                        org.json.JSONObject p = points.getJSONObject(i);
+                        decodedPath.add(new LatLng(p.getDouble("latitude"), p.getDouble("longitude")));
+                    }
                     
                     runOnUiThread(() -> {
                         drawDecodedRoute(hospital, decodedPath);
-                        // Refresh cards to show new ETA/Traffic
                         buildHospitalCards(nearbyHospitals);
                         selectHospitalUIOnly(nearbyHospitals.indexOf(hospital));
                     });

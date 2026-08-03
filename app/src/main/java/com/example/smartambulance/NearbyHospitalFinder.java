@@ -8,12 +8,18 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -37,84 +43,68 @@ public class NearbyHospitalFinder {
         void onError(String errorMessage);
     }
 
-    /**
-     * Searches for hospitals within the given radius (in meters) of the location using Google Places API.
-     * Results are returned on the main thread via the listener callback.
-     */
-    public static void findNearbyHospitals(double latitude, double longitude, int radiusMeters, OnHospitalsFoundListener listener, String apiKey) {
+    public static void findNearbyHospitals(double latitude, double longitude, int radiusMeters, OnHospitalsFoundListener listener) {
         executor.execute(() -> {
             try {
-                Log.d(TAG, "Querying Google Places API at (" + latitude + ", " + longitude + ") radius=" + radiusMeters + "m");
-                List<Hospital> hospitals = queryPlacesApi(latitude, longitude, radiusMeters, apiKey);
+                Log.d(TAG, "Querying Overpass API at (" + latitude + ", " + longitude + ") radius=" + radiusMeters + "m");
+                List<Hospital> hospitals = queryOverpassApi(latitude, longitude, radiusMeters);
 
                 if (!hospitals.isEmpty()) {
-                    Log.d(TAG, "Places API returned " + hospitals.size() + " hospitals");
+                    Log.d(TAG, "Overpass API returned " + hospitals.size() + " hospitals");
                     mainHandler.post(() -> listener.onHospitalsFound(hospitals));
-                    return;
                 } else {
                     mainHandler.post(() -> listener.onError("No hospitals found nearby."));
                 }
             } catch (Exception e) {
-                Log.e(TAG, "Places API failed: " + e.getMessage(), e);
+                Log.e(TAG, "Overpass API failed: " + e.getMessage(), e);
                 mainHandler.post(() -> listener.onError("Error finding hospitals: " + e.getMessage()));
             }
         });
     }
 
-    private static List<Hospital> queryPlacesApi(double lat, double lon, int radiusMeters, String apiKey) throws Exception {
-        String urlStr = "https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=" 
-                + lat + "," + lon + "&radius=" + radiusMeters + "&type=hospital&key=" + apiKey;
+    private static final OkHttpClient client = new OkHttpClient();
 
-        URL url = new URL(urlStr);
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-        connection.setRequestMethod("GET");
-        connection.setConnectTimeout(10000);
-        connection.setReadTimeout(10000);
+    private static List<Hospital> queryOverpassApi(double lat, double lon, int radiusMeters) throws Exception {
+        String query = "[out:json];node[\"amenity\"=\"hospital\"](around:" + radiusMeters + "," + lat + "," + lon + ");out;";
+        String urlStr = OVERPASS_URL + "?data=" + URLEncoder.encode(query, "UTF-8");
 
-        int responseCode = connection.getResponseCode();
-        if (responseCode != 200) {
-            throw new Exception("Places API returned status " + responseCode);
+        Request request = new Request.Builder()
+                .url(urlStr)
+                .addHeader("User-Agent", "SmartAmbulanceApp/1.0")
+                .addHeader("Accept", "application/json")
+                .build();
+
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                throw new Exception("Overpass API returned status " + response.code());
+            }
+            if (response.body() == null) {
+                throw new Exception("Overpass API returned empty body");
+            }
+            return parseOverpassResponse(response.body().string(), lat, lon);
         }
-
-        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-        StringBuilder response = new StringBuilder();
-        String line;
-        while ((line = reader.readLine()) != null) {
-            response.append(line);
-        }
-        reader.close();
-        connection.disconnect();
-
-        return parsePlacesResponse(response.toString(), lat, lon);
     }
 
-    private static List<Hospital> parsePlacesResponse(String jsonStr, double ambulanceLat, double ambulanceLon) throws Exception {
+    private static List<Hospital> parseOverpassResponse(String jsonStr, double ambulanceLat, double ambulanceLon) throws Exception {
         List<Hospital> hospitals = new ArrayList<>();
         JSONObject root = new JSONObject(jsonStr);
 
-        // Check the API status before accessing results
-        String status = root.optString("status", "UNKNOWN");
-        if (!"OK".equals(status) && !"ZERO_RESULTS".equals(status)) {
-            String errorMsg = root.optString("error_message", "API returned status: " + status);
-            throw new Exception("Places API error [" + status + "]: " + errorMsg);
+        JSONArray elements = root.optJSONArray("elements");
+        if (elements == null) {
+            return hospitals; 
         }
 
-        JSONArray results = root.optJSONArray("results");
-        if (results == null) {
-            return hospitals; // Return empty list if no results key
-        }
-
-        for (int i = 0; i < results.length(); i++) {
-            JSONObject place = results.getJSONObject(i);
+        for (int i = 0; i < elements.length(); i++) {
+            JSONObject node = elements.getJSONObject(i);
             
-            String name = place.optString("name", "Unknown Hospital");
-            JSONObject geometry = place.optJSONObject("geometry");
-            if (geometry == null) continue;
-            JSONObject location = geometry.optJSONObject("location");
-            if (location == null) continue;
+            double hospLat = node.getDouble("lat");
+            double hospLon = node.getDouble("lon");
             
-            double hospLat = location.getDouble("lat");
-            double hospLon = location.getDouble("lng");
+            String name = "Unknown Hospital";
+            JSONObject tags = node.optJSONObject("tags");
+            if (tags != null && tags.has("name")) {
+                name = tags.getString("name");
+            }
 
             double distanceKm = calculateDistanceKm(ambulanceLat, ambulanceLon, hospLat, hospLon);
 

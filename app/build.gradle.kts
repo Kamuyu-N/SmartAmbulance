@@ -38,6 +38,9 @@ android {
         val mapsKey = System.getenv("google_api") ?: props.getProperty("MAPS_API_KEY") ?: "NO_API_KEY_SET"
         manifestPlaceholders["MAPS_API_KEY"] = mapsKey
         buildConfigField("String", "MAPS_API_KEY", "\"$mapsKey\"")
+        
+        val tomtomKey = System.getenv("tomtom_api") ?: props.getProperty("TOMTOM_API_KEY") ?: "NO_API_KEY_SET"
+        buildConfigField("String", "TOMTOM_API_KEY", "\"$tomtomKey\"")
     }
 
     buildTypes {
@@ -61,6 +64,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.play.services.location)
     implementation(libs.play.services.maps)
+    implementation(libs.okhttp)
+    implementation(libs.gson)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
