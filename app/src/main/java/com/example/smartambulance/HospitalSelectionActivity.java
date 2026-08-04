@@ -378,7 +378,7 @@ public class HospitalSelectionActivity extends AppCompatActivity implements OnMa
         NearbyHospitalFinder.findNearbyHospitals(
                 currentLocation.getLatitude(),
                 currentLocation.getLongitude(),
-                10000,
+                50000,
                 new NearbyHospitalFinder.OnHospitalsFoundListener() {
                     @Override
                     public void onHospitalsFound(List<Hospital> hospitals) {
@@ -386,12 +386,13 @@ public class HospitalSelectionActivity extends AppCompatActivity implements OnMa
                             loadingContainer.setVisibility(View.GONE);
                             nearbyHospitals = hospitals;
                             if (hospitals.isEmpty()) {
-                                setStatus("No hospitals found within 10 km.");
+                                setStatus("No hospitals found within 50 km.");
                             } else {
                                 setStatus(hospitals.size() + " hospitals found nearby");
                                 buildHospitalCards(hospitals);
                                 addMarkersToGoogleMap(hospitals);
                                 selectHospital(0);
+                                fetchAllEtas(hospitals);
                             }
                         });
                     }
@@ -412,6 +413,51 @@ public class HospitalSelectionActivity extends AppCompatActivity implements OnMa
         fetchDirectionsAndDraw(hospital);
     }
 
+    private void fetchAllEtas(List<Hospital> hospitals) {
+        if (currentLocation == null) return;
+        String apiKey = BuildConfig.TOMTOM_API_KEY;
+        if ("NO_API_KEY_SET".equals(apiKey) || apiKey.isEmpty()) return;
+
+        for (Hospital hospital : hospitals) {
+            new Thread(() -> {
+                try {
+                    String origin = currentLocation.getLatitude() + "," + currentLocation.getLongitude();
+                    String dest = hospital.getLatitude() + "," + hospital.getLongitude();
+                    String urlStr = "https://api.tomtom.com/routing/1/calculateRoute/" 
+                            + origin + ":" + dest + "/json?key=" + apiKey;
+
+                    Request request = new Request.Builder().url(urlStr).build();
+                    try (Response response = client.newCall(request).execute()) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            String responseBodyStr = response.body().string();
+                            org.json.JSONObject root = new org.json.JSONObject(responseBodyStr);
+                            org.json.JSONArray routes = root.optJSONArray("routes");
+                            if (routes != null && routes.length() > 0) {
+                                org.json.JSONObject summary = routes.getJSONObject(0).getJSONObject("summary");
+                                int travelTimeSeconds = summary.getInt("travelTimeInSeconds");
+                                int durationMins = (int) Math.ceil(travelTimeSeconds / 60.0);
+                                int noTrafficSeconds = summary.optInt("noTrafficTravelTimeInSeconds", travelTimeSeconds);
+                                String trafficState = (travelTimeSeconds > noTrafficSeconds + 300) ? "Heavy" : (travelTimeSeconds > noTrafficSeconds + 60) ? "Moderate" : "Low";
+                                
+                                hospital.setEstimatedMinutes(durationMins);
+                                hospital.setTrafficEstimate(trafficState);
+                                
+                                runOnUiThread(() -> {
+                                    buildHospitalCards(nearbyHospitals);
+                                    if (selectedIndex >= 0 && selectedIndex < nearbyHospitals.size()) {
+                                        selectHospitalUIOnly(selectedIndex);
+                                    }
+                                });
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }).start();
+        }
+    }
+
     private final OkHttpClient client = new OkHttpClient();
 
     private void fetchDirectionsAndDraw(Hospital hospital) {
@@ -420,6 +466,14 @@ public class HospitalSelectionActivity extends AppCompatActivity implements OnMa
         new Thread(() -> {
             try {
                 String apiKey = BuildConfig.TOMTOM_API_KEY;
+                if ("NO_API_KEY_SET".equals(apiKey) || apiKey.isEmpty()) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(HospitalSelectionActivity.this, "Please set TOMTOM_API_KEY in local.properties for routing!", Toast.LENGTH_LONG).show();
+                        drawStraightLine(hospital);
+                    });
+                    return;
+                }
+
                 String origin = currentLocation.getLatitude() + "," + currentLocation.getLongitude();
                 String dest = hospital.getLatitude() + "," + hospital.getLongitude();
                 
@@ -434,6 +488,11 @@ public class HospitalSelectionActivity extends AppCompatActivity implements OnMa
                 try (Response response = client.newCall(request).execute()) {
                     if (response.isSuccessful() && response.body() != null) {
                         responseBodyStr = response.body().string();
+                    } else {
+                        final int code = response.code();
+                        runOnUiThread(() -> {
+                            Toast.makeText(HospitalSelectionActivity.this, "TomTom Error: " + code + ". Check API key.", Toast.LENGTH_LONG).show();
+                        });
                     }
                 }
                 
@@ -675,6 +734,13 @@ public class HospitalSelectionActivity extends AppCompatActivity implements OnMa
             row2.setLayoutParams(row2lp);
 
             addLabel(row2, String.format(java.util.Locale.US, "%.1f km", hosp.getDistanceKm()), "#8A99AE");
+            addDot(row2);
+            addLabel(row2, hosp.getEstimatedMinutes() + " mins", "#8A99AE");
+            addDot(row2);
+            
+            String traffic = hosp.getTrafficEstimate();
+            String trafficColor = "Low".equals(traffic) ? "#4CAF50" : "Moderate".equals(traffic) ? "#FFC107" : "#F44336";
+            addLabel(row2, traffic + " Traffic", trafficColor);
 
             inner.addView(row2);
             card.addView(inner);

@@ -64,6 +64,19 @@ public class EmergencyRepository {
         notifyListeners();
     }
 
+    public static synchronized void updateCaseDetails(Context context, String id, String newTriageLevel, String newCondition) {
+        init(context);
+        for (EmergencyCase c : casesList) {
+            if (c.getId().equals(id)) {
+                c.setTriageLevel(newTriageLevel);
+                c.setCondition(newCondition);
+                break;
+            }
+        }
+        saveToPrefs(context);
+        notifyListeners();
+    }
+
     public static synchronized EmergencyCase getLatestCase(Context context) {
         init(context);
         for (EmergencyCase c : casesList) {

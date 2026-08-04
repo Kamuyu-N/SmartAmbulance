@@ -41,6 +41,17 @@
                 android:letterSpacing="0.06"
                 android:textColor="@color/colorTextPrimary" />
 
+            <ImageView
+                android:id="@+id/themeToggleBtn"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@android:drawable/ic_menu_agenda"
+                app:tint="@color/colorTextMuted"
+                android:layout_marginEnd="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true" />
+
             <Button
                 android:id="@+id/triageLogoutBtn"
                 android:layout_width="wrap_content"
@@ -335,6 +346,27 @@
                 android:layout_marginStart="8dp"
                 android:backgroundTint="@color/colorGreenDark"
                 android:text="PREPARED &amp; READY"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.04"
+                android:textColor="@color/white"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+
+        <!-- Admit Button -->
+        <LinearLayout
+            android:id="@+id/admitButtonLayout"
+            android:layout_width="match_parent"
+            android:layout_height="88dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAdmitPatient"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:backgroundTint="@color/colorGreenDark"
+                android:text="MARK AS ADMITTED"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"

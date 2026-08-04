@@ -3,22 +3,24 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- ── SmartAmbulance Design Tokens ── -->
-    <!-- Backgrounds -->
-    <color name="colorNavy">#0A1628</color>
-    <color name="colorNavyMid">#112240</color>
-    <color name="colorNavySurface">#1C2E4A</color>
-    <color name="colorNavyBorder">#233554</color>
+    <!-- Light Mode: SmartAmbulance Design Tokens -->
+    <color name="colorNavy">#F5F7FA</color>
+    <color name="colorNavyMid">#FFFFFF</color>
+    <color name="colorNavySurface">#E4E9F2</color>
+    <color name="colorNavyBorder">#D2DBE8</color>
 
-    <!-- Accents -->
     <color name="colorRed">#E53935</color>
     <color name="colorRedDark">#B71C1C</color>
     <color name="colorGreen">#2E7D32</color>
     <color name="colorGreenDark">#1B5E20</color>
     <color name="colorAmber">#F9A825</color>
 
-    <!-- Text -->
-    <color name="colorTextPrimary">#E8EDF3</color>
-    <color name="colorTextMuted">#8A99AE</color>
+    <color name="colorTextPrimary">#1A1A2E</color>
+    <color name="colorTextMuted">#5C6B82</color>
     <color name="colorTextOnLight">#1A1A2E</color>
+
+    <color name="colorHighlightStroke">#0D47A1</color>
+    <color name="colorHighlightBg">#E3F2FD</color>
+    <color name="colorUnselectedStroke">#CFD8DC</color>
+    <color name="colorDarkText">#263238</color>
 </resources>

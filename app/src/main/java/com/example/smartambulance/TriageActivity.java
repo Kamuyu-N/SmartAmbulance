@@ -25,8 +25,10 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
     private TextView triageConditionLabel, triageNeedsLabel;
     private View triageDivider;
     
-    private LinearLayout currentStatusLayout, responseButtonsLayout;
+    private LinearLayout currentStatusLayout, responseButtonsLayout, admitButtonLayout;
+    private Button btnAdmitPatient;
     private TextView currentStatusIcon, currentStatusText;
+    private android.widget.ImageView themeToggleBtn;
     private MaterialCardView triageDetailCard;
 
     // New Views
@@ -59,6 +61,20 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         
         currentStatusLayout = findViewById(R.id.currentStatusLayout);
         responseButtonsLayout = findViewById(R.id.responseButtonsLayout);
+        admitButtonLayout = findViewById(R.id.admitButtonLayout);
+        btnAdmitPatient = findViewById(R.id.btnAdmitPatient);
+        themeToggleBtn = findViewById(R.id.themeToggleBtn);
+
+        // Theme Toggle
+        themeToggleBtn.setOnClickListener(v -> {
+            int currentMode = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode();
+            if (currentMode == androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES) {
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+            } else {
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+            }
+        });
+
         currentStatusIcon = findViewById(R.id.currentStatusIcon);
         currentStatusText = findViewById(R.id.currentStatusText);
         triageDetailCard = findViewById(R.id.triageDetailCard);
@@ -92,6 +108,13 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
             if (!selectedCaseId.isEmpty()) {
                 EmergencyRepository.updateCaseStatus(this, selectedCaseId, "NOT_PREPARED");
                 Toast.makeText(this, "Response Transmitted: Ambulance DIVERTED!", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        btnAdmitPatient.setOnClickListener(v -> {
+            if (!selectedCaseId.isEmpty()) {
+                EmergencyRepository.updateCaseStatus(this, selectedCaseId, "COMPLETED");
+                Toast.makeText(this, "Patient Admitted & Case Completed!", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -147,9 +170,9 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
             MaterialCardView card = new MaterialCardView(this);
             card.setRadius(24f); // Rounded corners
             card.setCardElevation(isSelected ? 6f : 2f);
-            card.setStrokeColor(isSelected ? Color.parseColor("#0D47A1") : Color.parseColor("#CFD8DC"));
+            card.setStrokeColor(isSelected ? androidx.core.content.ContextCompat.getColor(this, R.color.colorHighlightStroke) : androidx.core.content.ContextCompat.getColor(this, R.color.colorUnselectedStroke));
             card.setStrokeWidth(isSelected ? 6 : 2);
-            card.setCardBackgroundColor(isSelected ? Color.parseColor("#E3F2FD") : Color.WHITE);
+            card.setCardBackgroundColor(isSelected ? androidx.core.content.ContextCompat.getColor(this, R.color.colorHighlightBg) : androidx.core.content.ContextCompat.getColor(this, R.color.colorNavyMid));
             
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -172,7 +195,7 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
             nameText.setText(c.getPatientName().isEmpty() ? "Unknown Patient" : c.getPatientName());
             nameText.setTextSize(18);
             nameText.setTypeface(null, android.graphics.Typeface.BOLD);
-            nameText.setTextColor(Color.parseColor("#263238"));
+            nameText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorDarkText));
             
             LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f
@@ -198,16 +221,16 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
             String status = c.getStatus();
             if ("PENDING".equals(status)) {
                 statusText.setText("⏳ Awaiting response decision");
-                statusText.setTextColor(Color.parseColor("#78909C"));
+                statusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorTextMuted));
             } else if ("PREPARED".equals(status)) {
                 statusText.setText("🟢 EQUIPPED & READY");
-                statusText.setTextColor(Color.parseColor("#2E7D32"));
+                statusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorGreen));
             } else if ("NOT_PREPARED".equals(status)) {
                 statusText.setText("🔴 DIVERTED (NOT EQUIPPED)");
-                statusText.setTextColor(Color.parseColor("#C62828"));
+                statusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorRedDark));
             } else if ("COMPLETED".equals(status)) {
                 statusText.setText("✅ ADMITTED & COMPLETED");
-                statusText.setTextColor(Color.parseColor("#2E7D32"));
+                statusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorGreen));
             }
             
             layout.addView(statusText);
@@ -266,13 +289,13 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
 
         // Update border indicator card based on triage priority
         if ("CRITICAL".equals(c.getTriageLevel())) {
-            triageDetailCard.setStrokeColor(Color.parseColor("#E53935"));
+            triageDetailCard.setStrokeColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorRed));
             triageDetailCard.setStrokeWidth(4);
         } else if ("URGENT".equals(c.getTriageLevel())) {
-            triageDetailCard.setStrokeColor(Color.parseColor("#FBC02D"));
+            triageDetailCard.setStrokeColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorAmber));
             triageDetailCard.setStrokeWidth(4);
         } else {
-            triageDetailCard.setStrokeColor(Color.parseColor("#4CAF50"));
+            triageDetailCard.setStrokeColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorGreen));
             triageDetailCard.setStrokeWidth(4);
         }
 
@@ -281,22 +304,25 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         if ("PENDING".equals(status)) {
             currentStatusIcon.setText("⏳");
             currentStatusText.setText("Status: Awaiting review response");
-            currentStatusText.setTextColor(Color.parseColor("#78909C"));
+            currentStatusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorTextMuted));
             responseButtonsLayout.setVisibility(View.VISIBLE);
+            admitButtonLayout.setVisibility(View.GONE);
         } else {
             responseButtonsLayout.setVisibility(View.GONE);
             if ("PREPARED".equals(status)) {
                 currentStatusIcon.setText("🟢");
                 currentStatusText.setText("Status: Hospital Ready & Equipped");
-                currentStatusText.setTextColor(Color.parseColor("#2E7D32"));
+                currentStatusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorGreen));
+                admitButtonLayout.setVisibility(View.VISIBLE);
             } else if ("NOT_PREPARED".equals(status)) {
                 currentStatusIcon.setText("🔴");
                 currentStatusText.setText("Status: DIVERTED - Not Equipped");
-                currentStatusText.setTextColor(Color.parseColor("#C62828"));
+                currentStatusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorRedDark));
             } else if ("COMPLETED".equals(status)) {
                 currentStatusIcon.setText("✅");
                 currentStatusText.setText("Status: Patient Admitted & Completed");
-                currentStatusText.setTextColor(Color.parseColor("#2E7D32"));
+                currentStatusText.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorGreen));
+                admitButtonLayout.setVisibility(View.GONE);
             }
         }
     }
@@ -312,11 +338,12 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         triageDivider.setVisibility(View.GONE);
         currentStatusLayout.setVisibility(View.GONE);
         responseButtonsLayout.setVisibility(View.GONE);
+        admitButtonLayout.setVisibility(View.GONE);
         
         cardTriagePatientPhoto.setVisibility(View.GONE);
         layoutTriageRouting.setVisibility(View.GONE);
 
-        triageDetailCard.setStrokeColor(Color.parseColor("#CFD8DC"));
+        triageDetailCard.setStrokeColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorUnselectedStroke));
         triageDetailCard.setStrokeWidth(2);
     }
 
@@ -325,14 +352,14 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         badge.setCornerRadius(16);
         
         if ("CRITICAL".equals(level)) {
-            badge.setColor(Color.parseColor("#B71C1C"));
-            textView.setTextColor(Color.WHITE);
+            badge.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorRedDark));
+            textView.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.white));
         } else if ("URGENT".equals(level)) {
-            badge.setColor(Color.parseColor("#FBC02D"));
-            textView.setTextColor(Color.BLACK);
+            badge.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorAmber));
+            textView.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.black));
         } else {
-            badge.setColor(Color.parseColor("#2E7D32"));
-            textView.setTextColor(Color.WHITE);
+            badge.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorGreen));
+            textView.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.white));
         }
         textView.setBackground(badge);
     }
@@ -342,11 +369,11 @@ public class TriageActivity extends AppCompatActivity implements EmergencyReposi
         dot.setShape(GradientDrawable.OVAL);
         
         if ("CRITICAL".equals(level)) {
-            dot.setColor(Color.parseColor("#B71C1C"));
+            dot.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorRedDark));
         } else if ("URGENT".equals(level)) {
-            dot.setColor(Color.parseColor("#FBC02D"));
+            dot.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorAmber));
         } else {
-            dot.setColor(Color.parseColor("#2E7D32"));
+            dot.setColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorGreen));
         }
         return dot;
     }
